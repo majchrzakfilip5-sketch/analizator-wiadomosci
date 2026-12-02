@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CodeViewer, type CodeFile } from "@/components/CodeViewer";
+import { GITHUB_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Kod | Analizator wiadomości od klientów",
+  title: "Kod",
 };
 
 const SOURCES: { path: string; label: string; note: string }[] = [
@@ -52,6 +53,9 @@ export default function CodePage() {
             zawsze zgodne z tym, co faktycznie działa. Całość jest na GitHubie.
           </p>
         </div>
+        <a className="btn" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          Otwórz repozytorium
+        </a>
       </div>
 
       <section className="section section--tight">

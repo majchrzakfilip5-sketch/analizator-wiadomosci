@@ -107,8 +107,8 @@ export default function ProductsToFixPage() {
               <span />
               <span>Produkt</span>
               <span>Przyczyny</span>
-              <span>Wiad.</span>
-              <span>Do unik.</span>
+              <span title="Liczba wiadomości o produkcie">Wiad.</span>
+              <span title="Szacunek wiadomości do uniknięcia po wdrożeniu rekomendacji">Do unik.</span>
             </div>
             <ol className="rows">
               {rows.map((row, index) => (

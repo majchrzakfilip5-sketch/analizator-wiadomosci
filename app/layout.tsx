@@ -11,7 +11,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Analizator wiadomości od klientów",
+  title: {
+    default: "Analizator wiadomości od klientów",
+    template: "%s | Analizator wiadomości od klientów",
+  },
   description:
     "Pokazuje, które produkty generują najwięcej pytań i reklamacji, z jakiego powodu i co w nich poprawić, żeby takich wiadomości było mniej.",
 };

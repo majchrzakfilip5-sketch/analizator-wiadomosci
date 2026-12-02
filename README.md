@@ -21,6 +21,7 @@ podłączenie prawdziwych źródeł przez API.
 | Przegląd | `/przeglad` | Kafelki z miarami, wykres przyczyn w czasie, rozkład przyczyn i kanałów, filtr kanału i okresu |
 | Wiadomości | `/wiadomosci` | Pełna baza wiadomości z filtrami po treści, przyczynie, kanale i produkcie |
 | Widok produktu | `/produkt/[sku]` | Rozkład przyczyn, przykładowe wiadomości, rekomendacja |
+| Kod | `/kod` | Diagram architektury i najważniejsze pliki źródłowe, wczytywane z repozytorium przy budowaniu |
 | Sprawdź na własnej wiadomości | `/sprawdz` | Panel na żywo: AI przypisuje przyczynę i podpowiada zmianę w produkcie lub ofercie |
 
 Kategorie: uszkodzenie w transporcie, rozmiar i dopasowanie, status przesyłki,
@@ -95,6 +96,7 @@ app/
   produkt/[id]/page.tsx       Widok produktu
   sprawdz/page.tsx            Panel na żywo
   wiadomosci/page.tsx         Baza wiadomości
+  kod/page.tsx                Podgląd kodu w aplikacji
   api/klasyfikacja/route.ts   Serverless function: walidacja, limit zapytań, wywołanie AI
 components/
   DataProvider.tsx            Baza w pamięci sesji: dane demo plus wiadomości z panelu

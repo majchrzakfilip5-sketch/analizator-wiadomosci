@@ -26,7 +26,7 @@ export function DataNote() {
   return (
     <p className="note">
       Dane są fikcyjne. W wersji docelowej wiadomości byłyby pobierane przez API marketplace&apos;ów
-      i skrzynek e-mail.
+      i skrzynek e‑mail.
     </p>
   );
 }

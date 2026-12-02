@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AiMark } from "@/components/AiMark";
 import { CategoryMark } from "@/components/CategoryMark";
 import { useData } from "@/components/DataProvider";
@@ -26,6 +26,9 @@ export default function LivePanelPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const productById = useMemo(
     () => new Map(products.map((product) => [product.id, product])),
@@ -44,6 +47,17 @@ export default function LivePanelPage() {
     setText(example.text);
     setError(null);
     setResult(null);
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    textareaRef.current?.focus({ preventScroll: true });
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      formRef.current?.requestSubmit();
+    }
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -72,6 +86,8 @@ export default function LivePanelPage() {
         );
         return;
       }
+
+      if (typeof payload.remaining === "number") setRemaining(payload.remaining);
 
       setResult({
         category: payload.category,
@@ -116,7 +132,7 @@ export default function LivePanelPage() {
 
       <div className="grid-side">
         <div className="stack">
-          <form className="card" onSubmit={handleSubmit}>
+          <form className="card" onSubmit={handleSubmit} ref={formRef}>
             <div className="form-row">
               <label className="field">
                 <span className="label">Produkt</span>
@@ -147,6 +163,8 @@ export default function LivePanelPage() {
             <label className="field field--grow">
               <span className="label">Treść wiadomości</span>
               <textarea
+                ref={textareaRef}
+                onKeyDown={handleKeyDown}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
                 placeholder="Na przykład: zamówiłem rozmiar L i rękawy są o 5 cm za krótkie, w tabeli nie ma tego wymiaru."
@@ -160,6 +178,7 @@ export default function LivePanelPage() {
               {trimmedLength > 0 && trimmedLength < MIN_TEXT_LENGTH
                 ? `, minimum ${MIN_TEXT_LENGTH}`
                 : ""}
+              <span className="counter__hint">Ctrl + Enter wysyła</span>
             </p>
 
             <div className="btn-row">
@@ -169,9 +188,11 @@ export default function LivePanelPage() {
               <button type="button" className="btn btn--quiet" onClick={handleReset}>
                 Przywróć dane demo
               </button>
-              {addedCount > 0 && (
+              {(addedCount > 0 || remaining !== null) && (
                 <span className="counter">
-                  dodane ręcznie: {addedCount}, baza liczy {messages.length} wiadomości
+                  {addedCount > 0 ? `dodane w tej sesji: ${addedCount}, baza liczy ${messages.length} wiadomości` : ""}
+                  {addedCount > 0 && remaining !== null ? ". " : ""}
+                  {remaining !== null ? `Pozostało sprawdzeń: ${remaining}` : ""}
                 </span>
               )}
             </div>

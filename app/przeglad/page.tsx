@@ -8,6 +8,7 @@ import { useData } from "@/components/DataProvider";
 import {
   DEFAULT_FILTERS,
   applyFilters,
+  buildProductRows,
   buildTimeSeries,
   formatPercent,
   plural,
@@ -16,7 +17,7 @@ import {
   type Filters,
   type Period,
 } from "@/lib/analytics";
-import { CHANNELS, categoryLabel, channelLabel } from "@/lib/categories";
+import { CHANNELS, categoryLabel } from "@/lib/categories";
 import { CATEGORY_COLORS, NEUTRAL_MARK } from "@/lib/colors";
 import type { Channel } from "@/lib/sources/types";
 
@@ -27,7 +28,7 @@ const PERIODS: { id: Period; label: string }[] = [
 ];
 
 export default function OverviewPage() {
-  const { messages, referenceNow } = useData();
+  const { messages, referenceNow, insights } = useData();
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
 
   const filtered = useMemo(
@@ -35,6 +36,10 @@ export default function OverviewPage() {
     [messages, filters, referenceNow],
   );
   const summary = useMemo(() => summarize(filtered), [filtered]);
+  const avoidable = useMemo(
+    () => buildProductRows(filtered, insights).reduce((sum, row) => sum + row.avoidable, 0),
+    [filtered, insights],
+  );
   const buckets = useMemo(() => buildTimeSeries(filtered, referenceNow), [filtered, referenceNow]);
   const causes = useMemo(
     () => rankCauses(summary.byCategory, summary.total),
@@ -141,12 +146,10 @@ export default function OverviewPage() {
         </div>
 
         <div className="tile">
-          <span className="label">Zakres</span>
-          <span className="tile__value tile__value--text">
-            {filters.channel === "all" ? "Wszystkie kanały" : channelLabel(filters.channel)}
-          </span>
+          <span className="label">Do uniknięcia</span>
+          <span className="tile__value tile__value--accent">{avoidable}</span>
           <span className="tile__note">
-            {PERIODS.find((period) => period.id === filters.period)?.label}
+            szacunek po wdrożeniu rekomendacji dla produktów
           </span>
         </div>
       </div>
