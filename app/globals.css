@@ -1931,3 +1931,59 @@ input[type="text"]:hover {
   flex: 1 1 0;
   min-width: 0;
 }
+
+/* start: wstęp i ranking po lewej, panel szczegółów od samej góry po prawej,
+   żeby rekomendacja była widoczna bez przewijania */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.home .hero {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.home .detail {
+  top: 82px;
+}
+
+@media (max-width: 1040px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.code__head {
+  flex-wrap: wrap;
+}
+
+.code__head-side {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.code__link {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--hairline-strong);
+  padding: 6px 0 1px;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.code__link:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+}
+
+/* w kolumnie obok panelu szczegółów trzy kroki zawsze w jednym rzędzie */
+@media (min-width: 1041px) {
+  .home .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}

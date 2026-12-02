@@ -22,7 +22,7 @@ podłączenie prawdziwych źródeł przez API.
 | Wiadomości | `/wiadomosci` | Pełna baza wiadomości z filtrami po treści, przyczynie, kanale i produkcie |
 | Widok produktu | `/produkt/[sku]` | Rozkład przyczyn, przykładowe wiadomości, rekomendacja |
 | Kod | `/kod` | Diagram architektury i najważniejsze pliki źródłowe, wczytywane z repozytorium przy budowaniu |
-| Sprawdź na własnej wiadomości | `/sprawdz` | Panel na żywo: AI przypisuje przyczynę i podpowiada zmianę w produkcie lub ofercie |
+| Dodaj wiadomość | `/dodaj` | Panel na żywo: AI przypisuje przyczynę, podpowiada zmianę w produkcie lub ofercie i dopisuje wiadomość do bazy na czas sesji |
 
 Kategorie: uszkodzenie w transporcie, rozmiar i dopasowanie, status przesyłki,
 pytanie o parametry, jakość i reklamacja, inne.
@@ -40,7 +40,7 @@ i statystyki nie wiedzą, skąd pochodzą dane.
   API marketplace'u  ─ ─ ►    MarketplaceSource ─┤                ┌─► Produkty do poprawy
   skrzynka e-mail    ─ ─ ►    EmailSource       ─┼─►  MessageSource ─► analytics.ts ─┼─► Przegląd
   baza sklepu        ─ ─ ►    ShopSource        ─┘   (jeden format)                  ├─► Widok produktu
-                                                                                     └─► Panel na żywo
+                                                                                     └─► Dodaj wiadomość
       (─ ─ ►  nie wchodzi w skład demo)                   ▲
                                                           │
                                        panel na żywo ─────┘  (wiadomość z sesji,
@@ -102,7 +102,7 @@ app/
   page.tsx                    Produkty do poprawy (widok startowy)
   przeglad/page.tsx           Przegląd
   produkt/[id]/page.tsx       Widok produktu
-  sprawdz/page.tsx            Panel na żywo
+  dodaj/page.tsx              Dodaj wiadomość (panel na żywo)
   wiadomosci/page.tsx         Baza wiadomości
   kod/page.tsx                Podgląd kodu w aplikacji
   api/klasyfikacja/route.ts   Serverless function: walidacja, limit zapytań, wywołanie AI

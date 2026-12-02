@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CodeViewer, type CodeFile } from "@/components/CodeViewer";
+import { GithubIcon } from "@/components/GithubIcon";
 import { GITHUB_URL } from "@/lib/site";
 
 export const metadata = {
@@ -56,7 +57,8 @@ export default function CodePage() {
             zawsze zgodne z tym, co faktycznie działa. Całość jest na GitHubie.
           </p>
         </div>
-        <a className="btn" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+        <a className="btn btn--primary" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          <GithubIcon size={16} />
           Otwórz repozytorium
         </a>
       </div>
@@ -72,7 +74,7 @@ export default function CodePage() {
  API marketplace'u  ·    MarketplaceSource  ─┤                 ┌─►  Produkty do poprawy
  skrzynka e-mail    ·    EmailSource        ─┼─►  MessageSource├─►  Przegląd
  baza sklepu        ·    ShopSource         ─┘    jeden format ├─►  Wiadomości
-                                                               └─►  Panel na żywo
+                                                               └─►  Dodaj wiadomość
  ·  nie wchodzi w skład demo`}</pre>
         <p className="note">
           Wszystkie widoki liczą się z jednej listy znormalizowanych wiadomości. Zmiana źródła nie

@@ -196,7 +196,7 @@ export default function LivePanelPage() {
 
             <div className="btn-row">
               <button type="submit" className="btn btn--primary" disabled={!canSubmit}>
-                {pending ? "Sprawdzam" : "Sprawdź wiadomość"}
+                {pending ? "Sprawdzam i dodaję" : "Sprawdź i dodaj do bazy"}
               </button>
               <button type="button" className="btn btn--quiet" onClick={handleReset}>
                 Przywróć dane demo

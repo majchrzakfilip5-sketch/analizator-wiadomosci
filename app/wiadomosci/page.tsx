@@ -54,7 +54,7 @@ export default function MessagesPage() {
         <div className="page-head__text">
           <p className="page-head__note">
             Pełna baza wiadomości wczytanych przez adapter źródła danych, z przypisaną przyczyną.
-            Wiadomości sprawdzone w panelu na żywo trafiają tutaj na czas bieżącej sesji.
+            Wiadomości z zakładki Dodaj wiadomość trafiają tutaj na czas bieżącej sesji.
           </p>
         </div>
       </div>

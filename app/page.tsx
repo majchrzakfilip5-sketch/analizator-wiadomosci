@@ -54,55 +54,55 @@ export default function ProductsToFixPage() {
 
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="hero__eyebrow">Ostatnie trzy miesiące, {messages.length} wiadomości</p>
-          <h2 className="hero__headline">
-            <b>{avoidableTotal}</b> z nich nie musiałoby powstać.
-          </h2>
-          <p className="hero__sub">
-            Pokazuje, które produkty generują najwięcej pytań i reklamacji, z jakiego powodu i co w
-            nich poprawić, żeby takich wiadomości było mniej.
-          </p>
-          <p className="hero__sub hero__sub--tight">
-            Trzy produkty odpowiadają za {formatPercent(topThreeShare)} całego ruchu. Przy każdym
-            z nich jedna przyczyna wyraźnie dominuje, więc poprawka jest konkretna.
-          </p>
-        </div>
-        <div className="hero__stats">
-          <div className="hero__stat">
-            <span className="hero__stat-value">{rows.length}</span>
-            <span className="hero__stat-label">produktów</span>
-          </div>
-          <div className="hero__stat">
-            <span className="hero__stat-value">{topThree[0]?.total ?? 0}</span>
-            <span className="hero__stat-label">najwięcej na jednym</span>
-          </div>
-          <div className="hero__stat">
-            <span className="hero__stat-value">{formatPercent(avoidableTotal / Math.max(1, messages.length))}</span>
-            <span className="hero__stat-label">do uniknięcia</span>
-          </div>
-        </div>
-      </section>
+      <div className="home">
+        <div className="home__main">
+          <section className="hero">
+            <div>
+              <p className="hero__eyebrow">Ostatnie trzy miesiące, {messages.length} wiadomości</p>
+              <h2 className="hero__headline">
+                <b>{avoidableTotal}</b> z nich nie musiałoby powstać.
+              </h2>
+              <p className="hero__sub">
+                Pokazuje, które produkty generują najwięcej pytań i reklamacji, z jakiego powodu i co w
+                nich poprawić, żeby takich wiadomości było mniej.
+              </p>
+              <p className="hero__sub hero__sub--tight">
+                Trzy produkty odpowiadają za {formatPercent(topThreeShare)} całego ruchu. Przy każdym
+                z nich jedna przyczyna wyraźnie dominuje, więc poprawka jest konkretna.
+              </p>
+            </div>
+            <div className="hero__stats">
+              <div className="hero__stat">
+                <span className="hero__stat-value">{rows.length}</span>
+                <span className="hero__stat-label">produktów</span>
+              </div>
+              <div className="hero__stat">
+                <span className="hero__stat-value">{topThree[0]?.total ?? 0}</span>
+                <span className="hero__stat-label">najwięcej na jednym</span>
+              </div>
+              <div className="hero__stat">
+                <span className="hero__stat-value">{formatPercent(avoidableTotal / Math.max(1, messages.length))}</span>
+                <span className="hero__stat-label">do uniknięcia</span>
+              </div>
+            </div>
+          </section>
 
-      <section className="section">
-        <div className="section__head">
-          <h2>Ranking produktów</h2>
-          <div className="legend legend--compact">
-            {CATEGORIES.map((category) => (
-              <span className="legend__item" key={category.id}>
-                <span
-                  className="legend__swatch"
-                  style={{ background: CATEGORY_COLORS[category.id] }}
-                />
-                {category.short}
-              </span>
-            ))}
-          </div>
-        </div>
+          <section className="section">
+            <div className="section__head">
+              <h2>Ranking produktów</h2>
+              <div className="legend legend--compact">
+                {CATEGORIES.map((category) => (
+                  <span className="legend__item" key={category.id}>
+                    <span
+                      className="legend__swatch"
+                      style={{ background: CATEGORY_COLORS[category.id] }}
+                    />
+                    {category.short}
+                  </span>
+                ))}
+              </div>
+            </div>
 
-        <div className="split">
-          <div>
             <div className="rows-head">
               <span />
               <span>Produkt</span>
@@ -140,87 +140,87 @@ export default function ProductsToFixPage() {
             {addedCount > 0 && (
               <p className="section__note" style={{ marginTop: 14 }}>
                 Do bazy dopisano {addedCount} {addedCount === 1 ? "wiadomość" : "wiadomości"}{" "}
-                z panelu na żywo.{" "}
+                w tej sesji.{" "}
                 <Link href="/wiadomosci" className="accent">
                   Zobacz bazę
                 </Link>
               </p>
             )}
-          </div>
+          </section>
 
-          {selected && (
-            <aside className="detail" ref={detailRef}>
-              <p className="detail__name">{selected.product.name}</p>
-              <p className="detail__meta">
-                {DEPARTMENT_LABELS[selected.product.department]} · {selected.product.id}
-              </p>
-
-              <div className="detail__figures">
-                <div>
-                  <span className="detail__figure-value">{selected.total}</span>
-                  <span className="detail__figure-label">wiadomości</span>
-                </div>
-                <div>
-                  <span className="detail__figure-value detail__figure-value--accent">
-                    {selected.avoidable}
-                  </span>
-                  <span className="detail__figure-label">do uniknięcia</span>
-                </div>
-                <div>
-                  <span className="detail__figure-value">
-                    {selected.main ? formatPercent(selected.main.share) : "0%"}
-                  </span>
-                  <span className="detail__figure-label">główna przyczyna</span>
-                </div>
-              </div>
-
-              <div className="detail__block">
-                <span className="label">Rozkład przyczyn</span>
-                <BarRows
-                  rows={selected.causes.map((cause) => ({
-                    key: cause.category,
-                    label: categoryLabel(cause.category),
-                    value: cause.count,
-                    share: cause.share,
-                    color: CATEGORY_COLORS[cause.category],
-                  }))}
-                />
-              </div>
-
-              {selected.recommendation && (
-                <RecommendationBlock row={selected} />
-              )}
-
-              {samples.length > 0 && (
-                <div className="detail__block">
-                  <span className="label">Przykładowe wiadomości</span>
-                  <div className="msg-list" style={{ marginTop: 10 }}>
-                    {samples.map((message) => (
-                      <article className="msg" key={message.id}>
-                        <div className="msg__meta">
-                          <span>{formatDate(message.date)}</span>
-                          <span>{channelLabel(message.channel)}</span>
-                          <CategoryMark category={message.category} />
-                        </div>
-                        <p className="msg__text">{message.text}</p>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <Link href={`/produkt/${selected.product.id}`} className="detail__link">
-                Otwórz pełny widok produktu
-              </Link>
-            </aside>
-          )}
+          <section className="section">
+            <HowItWorks />
+            <DataNote />
+          </section>
         </div>
-      </section>
 
-      <section className="section">
-        <HowItWorks />
-        <DataNote />
-      </section>
+        {selected && (
+          <aside className="detail" ref={detailRef}>
+            <p className="detail__name">{selected.product.name}</p>
+            <p className="detail__meta">
+              {DEPARTMENT_LABELS[selected.product.department]} · {selected.product.id}
+            </p>
+
+            <div className="detail__figures">
+              <div>
+                <span className="detail__figure-value">{selected.total}</span>
+                <span className="detail__figure-label">wiadomości</span>
+              </div>
+              <div>
+                <span className="detail__figure-value detail__figure-value--accent">
+                  {selected.avoidable}
+                </span>
+                <span className="detail__figure-label">do uniknięcia</span>
+              </div>
+              <div>
+                <span className="detail__figure-value">
+                  {selected.main ? formatPercent(selected.main.share) : "0%"}
+                </span>
+                <span className="detail__figure-label">główna przyczyna</span>
+              </div>
+            </div>
+
+            {selected.recommendation && (
+              <RecommendationBlock row={selected} />
+            )}
+
+            <div className="detail__block">
+              <span className="label">Rozkład przyczyn</span>
+              <BarRows
+                rows={selected.causes.map((cause) => ({
+                  key: cause.category,
+                  label: categoryLabel(cause.category),
+                  value: cause.count,
+                  share: cause.share,
+                  color: CATEGORY_COLORS[cause.category],
+                }))}
+              />
+            </div>
+
+            {samples.length > 0 && (
+              <div className="detail__block">
+                <span className="label">Przykładowe wiadomości</span>
+                <div className="msg-list" style={{ marginTop: 10 }}>
+                  {samples.map((message) => (
+                    <article className="msg" key={message.id}>
+                      <div className="msg__meta">
+                        <span>{formatDate(message.date)}</span>
+                        <span>{channelLabel(message.channel)}</span>
+                        <CategoryMark category={message.category} />
+                      </div>
+                      <p className="msg__text">{message.text}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <Link href={`/produkt/${selected.product.id}`} className="detail__link">
+              Otwórz pełny widok produktu
+            </Link>
+          </aside>
+        )}
+      </div>
     </>
   );
 }

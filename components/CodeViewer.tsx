@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { GITHUB_URL } from "@/lib/site";
 
 export interface CodeFile {
   path: string;
@@ -35,7 +36,17 @@ export function CodeViewer({ files }: { files: CodeFile[] }) {
 
       <div className="code__head">
         <span className="code__path">{active.path}</span>
-        <span className="code__meta num">{active.lines} linii</span>
+        <span className="code__head-side">
+          <span className="code__meta num">{active.lines} linii</span>
+          <a
+            className="code__link"
+            href={`${GITHUB_URL}/blob/main/${active.path}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Otwórz plik na GitHubie
+          </a>
+        </span>
       </div>
 
       <p className="code__note">{active.note}</p>
