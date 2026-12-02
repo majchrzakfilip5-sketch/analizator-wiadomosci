@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BarRows } from "@/components/charts/BarRows";
-import { AiMark } from "@/components/AiMark";
 import { CategoryMark } from "@/components/CategoryMark";
 import { useData } from "@/components/DataProvider";
 import { HowItWorks, DataNote } from "@/components/HowItWorks";
+import { RecommendationBlock } from "@/components/RecommendationBlock";
 import { SegmentedBar } from "@/components/SegmentedBar";
 import { buildProductRows, formatDate, formatPercent } from "@/lib/analytics";
 import { CATEGORIES, DEPARTMENT_LABELS, categoryLabel, channelLabel } from "@/lib/categories";
@@ -187,20 +187,8 @@ export default function ProductsToFixPage() {
                 />
               </div>
 
-              {selected.insight && (
-                <div className="detail__fix">
-                  <span className="fix-label-row">
-                    <AiMark />
-                    Rekomendacja, przyczyna:{" "}
-                    {categoryLabel(selected.insight.mainCause).toLowerCase()}
-                  </span>
-                  <p className="detail__fix-head">{selected.insight.headline}</p>
-                  <p className="detail__fix-body">{selected.insight.recommendation}</p>
-                  <p className="detail__fix-body">
-                    Szacunek: mniej o {selected.avoidable} z{" "}
-                    {selected.byCategory[selected.insight.mainCause]} wiadomości tej przyczyny.
-                  </p>
-                </div>
+              {selected.recommendation && (
+                <RecommendationBlock row={selected} />
               )}
 
               {samples.length > 0 && (

@@ -7,6 +7,9 @@ export const metadata = {
   title: "Kod",
 };
 
+// Pliki są czytane tylko podczas budowania, strona jest w pełni statyczna.
+export const dynamic = "force-static";
+
 const SOURCES: { path: string; label: string; note: string }[] = [
   {
     path: "lib/sources/types.ts",
@@ -37,7 +40,7 @@ const SOURCES: { path: string; label: string; note: string }[] = [
 
 function load(path: string): CodeFile {
   const meta = SOURCES.find((item) => item.path === path)!;
-  const code = readFileSync(join(process.cwd(), path), "utf8").trimEnd();
+  const code = readFileSync(join(/* turbopackIgnore: true */ process.cwd(), path), "utf8").trimEnd();
   return { ...meta, code, lines: code.split("\n").length };
 }
 
@@ -92,7 +95,7 @@ export default function CodePage() {
         <div className="stack-list">
           <div className="stack-item">
             <span className="stack-item__name">Next.js, React, TypeScript</span>
-            <span className="stack-item__note">App Router, tryb ścisły, kontrola typów w CI</span>
+            <span className="stack-item__note">App Router, tryb ścisły. Typy, testy i build sprawdzane w CI przy każdym pushu</span>
           </div>
           <div className="stack-item">
             <span className="stack-item__name">Wykresy pisane ręcznie w SVG</span>

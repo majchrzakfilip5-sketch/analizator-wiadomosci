@@ -1886,3 +1886,48 @@ input[type="text"]:hover {
     grid-template-columns: minmax(0, 1fr) 68px;
   }
 }
+
+/* informacja o tym, czy wiadomości z sesji zmieniły rekomendację */
+.reco-note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline-strong);
+  color: var(--text-dim);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* kafelki: cztery w rzędzie, dwa na dwa na tablecie, jeden pod drugim na telefonie */
+.tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* statystyki pod nagłówkiem: na telefonie trzy w jednym rzędzie */
+@media (max-width: 680px) {
+  .hero__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .hero__stat {
+    min-width: 0;
+  }
+}
+
+.fix-label-row__text {
+  flex: 1 1 0;
+  min-width: 0;
+}

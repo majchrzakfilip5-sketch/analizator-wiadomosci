@@ -5,21 +5,25 @@ import { useMemo, useRef, useState } from "react";
 import { AiMark } from "@/components/AiMark";
 import { CategoryMark } from "@/components/CategoryMark";
 import { useData } from "@/components/DataProvider";
+import { SHIFT_LEAD, buildProductRows, neededToShift } from "@/lib/analytics";
 import { CHANNELS, categoryLabel, channelLabel } from "@/lib/categories";
 import { EXAMPLES } from "@/lib/examples";
 import { MAX_TEXT_LENGTH, MIN_TEXT_LENGTH } from "@/lib/ai/limits";
 import type { CategoryId, Channel } from "@/lib/sources/types";
+import type { ProductRow } from "@/lib/analytics";
 
 interface Result {
   category: CategoryId;
   confidence: "wysoka" | "niska";
   reason: string;
   tip: string;
+  productId: string;
   productName: string;
+  mainBefore: CategoryId | null;
 }
 
 export default function LivePanelPage() {
-  const { products, addMessage, resetAdded, addedCount, messages } = useData();
+  const { products, insights, addMessage, resetAdded, addedCount, messages } = useData();
   const [productId, setProductId] = useState(products[0]?.id ?? "");
   const [channel, setChannel] = useState<Channel>("marketplace");
   const [text, setText] = useState("");
@@ -28,12 +32,17 @@ export default function LivePanelPage() {
   const [result, setResult] = useState<Result | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
+  // Blokada niezależna od renderu: kilka kliknięć w tej samej klatce wysyła jedno zapytanie.
+  const inFlight = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const productById = useMemo(
     () => new Map(products.map((product) => [product.id, product])),
     [products],
   );
+
+  const rows = useMemo(() => buildProductRows(messages, insights), [messages, insights]);
+  const resultRow = result ? rows.find((row) => row.product.id === result.productId) : undefined;
 
   const trimmedLength = text.trim().length;
   const tooLong = trimmedLength > MAX_TEXT_LENGTH;
@@ -62,11 +71,12 @@ export default function LivePanelPage() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || inFlight.current) return;
 
     const product = productById.get(productId);
     if (!product) return;
 
+    inFlight.current = true;
     setPending(true);
     setError(null);
     setResult(null);
@@ -94,7 +104,9 @@ export default function LivePanelPage() {
         confidence: payload.confidence === "niska" ? "niska" : "wysoka",
         reason: payload.reason,
         tip: payload.tip,
+        productId: product.id,
         productName: product.name,
+        mainBefore: rows.find((row) => row.product.id === product.id)?.main?.category ?? null,
       });
 
       addMessage({
@@ -108,6 +120,7 @@ export default function LivePanelPage() {
     } catch {
       setError("Brak połączenia z serwerem. Sprawdź połączenie i spróbuj ponownie.");
     } finally {
+      inFlight.current = false;
       setPending(false);
     }
   }
@@ -247,23 +260,7 @@ export default function LivePanelPage() {
                 <p className="result__text">{result.tip}</p>
               </div>
 
-              <div className="result__block">
-                <p className="result__text">
-                  Wiadomość trafiła do bazy na czas tej sesji. Przeliczone są{" "}
-                  <Link href="/" className="accent">
-                    Produkty do poprawy
-                  </Link>
-                  ,{" "}
-                  <Link href="/przeglad" className="accent">
-                    Przegląd
-                  </Link>{" "}
-                  i{" "}
-                  <Link href="/wiadomosci" className="accent">
-                    Wiadomości
-                  </Link>
-                  . Odświeżenie strony przywraca sam zestaw demo.
-                </p>
-              </div>
+              {resultRow && <ImpactBlock result={result} row={resultRow} />}
             </div>
           )}
         </div>
@@ -292,5 +289,43 @@ export default function LivePanelPage() {
         </div>
       </div>
     </>
+  );
+}
+
+function ImpactBlock({ result, row }: { result: Result; row: ProductRow }) {
+  const main = row.main;
+  if (!main) return null;
+
+  const category = result.category;
+  const flipped = result.mainBefore !== null && result.mainBefore !== main.category;
+  const mainLabel = categoryLabel(main.category).toLowerCase();
+  let text: string;
+
+  if (flipped) {
+    text = `Ta wiadomość zmieniła wnioski. Przyczyna „${categoryLabel(category).toLowerCase()}” wyprzedziła dotychczasową główną o co najmniej ${SHIFT_LEAD} wiadomości, więc rekomendacja dla produktu jest teraz inna.`;
+  } else if (category === main.category) {
+    text = `Potwierdza główną przyczynę produktu: ${mainLabel}, teraz ${main.count} z ${row.total} wiadomości. Rekomendacja bez zmian.`;
+  } else if (category === "inne") {
+    text = `Przyczyna „inne” nie zmienia rekomendacji. Główna przyczyna produktu to nadal ${mainLabel}.`;
+  } else {
+    const needed = neededToShift(row, category);
+    const after =
+      needed === 1 ? "po jeszcze jednej wiadomości" : `po ${needed} kolejnych wiadomościach`;
+    text = `Rekomendacja bez zmian. Główna przyczyna produktu to nadal ${mainLabel} (${main.count} z ${row.total}), a wnioski zmieniają się dopiero, gdy inna przyczyna wyprzedzi ją o ${SHIFT_LEAD} wiadomości. Dla przyczyny „${categoryLabel(category).toLowerCase()}” nastąpi to ${after}.`;
+  }
+
+  return (
+    <div className="result__block">
+      <span className="label">Wpływ na wnioski</span>
+      <p className="result__text">{text}</p>
+      <p className="result__text" style={{ marginTop: 10 }}>
+        <Link href={`/produkt/${row.product.id}`} className="accent">
+          Zobacz rekomendację dla produktu
+        </Link>
+      </p>
+      <p className="counter" style={{ marginTop: 12 }}>
+        Wiadomość trafiła do bazy na czas tej sesji. Odświeżenie strony przywraca sam zestaw demo.
+      </p>
+    </div>
   );
 }

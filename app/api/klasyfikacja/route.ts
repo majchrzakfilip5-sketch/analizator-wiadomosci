@@ -14,6 +14,8 @@ import { demoSource } from "@/lib/sources/demo-source";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Dwie próby po 12 s mieszczą się w limicie czasu funkcji.
+export const maxDuration = 30;
 
 const products = demoSource.readProducts();
 const productIds = products.map((product) => product.id);

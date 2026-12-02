@@ -1,4 +1,5 @@
 import { CATEGORY_IDS, COMPLAINT_CATEGORIES } from "@/lib/categories";
+import { templateFor } from "@/lib/recommendations";
 import type { AnalyzedMessage, CategoryId, Channel, ProductInsight, ProductRef } from "@/lib/sources/types";
 
 export type Period = "30" | "90" | "all";
@@ -80,14 +81,75 @@ export function summarize(messages: AnalyzedMessage[]): Summary {
   };
 }
 
+/**
+ * O ile wiadomości inna przyczyna musi wyprzedzić obecną główną, żeby zmienić
+ * rekomendację. Pojedyncza wiadomość nie zmienia wniosków.
+ */
+export const SHIFT_LEAD = 3;
+
+export interface Recommendation {
+  cause: CategoryId;
+  headline: string;
+  text: string;
+  reductionFactor: number;
+  /** true, gdy wiadomości z sesji zmieniły główną przyczynę względem danych demo. */
+  updated: boolean;
+  previous: { cause: CategoryId; headline: string } | null;
+}
+
 export interface ProductRow {
   product: ProductRef;
   total: number;
   byCategory: Record<CategoryId, number>;
   causes: CauseShare[];
+  /** Główna przyczyna, na której opiera się rekomendacja. */
   main: CauseShare | null;
   insight: ProductInsight | null;
+  recommendation: Recommendation | null;
+  /** Najsilniejsza inna przyczyna i ile wiadomości brakuje jej do zmiany rekomendacji. */
+  challenger: { category: CategoryId; count: number; needed: number } | null;
+  added: number;
   avoidable: number;
+}
+
+/** Ile wiadomości danej przyczyny brakuje, żeby zmieniła rekomendację. 0 = już jest główną. */
+export function neededToShift(row: ProductRow, category: CategoryId): number {
+  if (!row.main || category === row.main.category) return 0;
+  if (category === "inne") return Infinity;
+  return Math.max(1, row.main.count + SHIFT_LEAD - row.byCategory[category]);
+}
+
+function topChallenger(counts: Record<CategoryId, number>, main: CategoryId): CategoryId | null {
+  let best: CategoryId | null = null;
+  for (const category of CATEGORY_IDS) {
+    if (category === main || category === "inne") continue;
+    if (best === null || counts[category] > counts[best]) best = category;
+  }
+  return best;
+}
+
+/**
+ * Główna przyczyna z histerezą. Punktem wyjścia są dane demo i rekomendacja
+ * policzona z góry. Wiadomości z sesji są dokładane po kolei i zmieniają główną
+ * przyczynę dopiero wtedy, gdy inna wyprzedzi ją o SHIFT_LEAD wiadomości.
+ */
+function resolveMainCause(items: AnalyzedMessage[], insight: ProductInsight | null): CategoryId {
+  const demo = items.filter((message) => message.origin === "demo");
+  const added = items
+    .filter((message) => message.origin === "dodana")
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+
+  const counts = countByCategory(demo);
+  let main: CategoryId =
+    insight?.mainCause ?? rankCauses(counts, demo.length)[0]?.category ?? added[0]?.category ?? "inne";
+
+  for (const message of added) {
+    counts[message.category] += 1;
+    const challenger = topChallenger(counts, main);
+    if (challenger && counts[challenger] >= counts[main] + SHIFT_LEAD) main = challenger;
+  }
+
+  return main;
 }
 
 export function buildProductRows(
@@ -111,18 +173,54 @@ export function buildProductRows(
     const byCategory = countByCategory(items);
     const causes = rankCauses(byCategory, items.length);
     const insight = insights[product.id] ?? null;
-    const avoidable = insight
-      ? Math.round(byCategory[insight.mainCause] * insight.reductionFactor)
-      : 0;
+    const mainCause = resolveMainCause(items, insight);
+    const main: CauseShare = {
+      category: mainCause,
+      count: byCategory[mainCause],
+      share: items.length > 0 ? byCategory[mainCause] / items.length : 0,
+    };
+
+    let recommendation: Recommendation;
+    if (insight && insight.mainCause === mainCause) {
+      recommendation = {
+        cause: mainCause,
+        headline: insight.headline,
+        text: insight.recommendation,
+        reductionFactor: insight.reductionFactor,
+        updated: false,
+        previous: null,
+      };
+    } else {
+      const template = templateFor(mainCause, product.department);
+      recommendation = {
+        cause: mainCause,
+        ...template,
+        updated: insight !== null,
+        previous: insight ? { cause: insight.mainCause, headline: insight.headline } : null,
+      };
+    }
+
+    const challengerId = topChallenger(byCategory, mainCause);
+    const challenger =
+      challengerId && byCategory[challengerId] > 0
+        ? {
+            category: challengerId,
+            count: byCategory[challengerId],
+            needed: Math.max(1, main.count + SHIFT_LEAD - byCategory[challengerId]),
+          }
+        : null;
 
     rows.push({
       product,
       total: items.length,
       byCategory,
       causes,
-      main: causes[0] ?? null,
+      main,
       insight,
-      avoidable,
+      recommendation,
+      challenger,
+      added: items.filter((message) => message.origin === "dodana").length,
+      avoidable: Math.round(byCategory[mainCause] * recommendation.reductionFactor),
     });
   }
 

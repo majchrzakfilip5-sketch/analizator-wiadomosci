@@ -17,7 +17,7 @@ export { MAX_TEXT_LENGTH, MIN_TEXT_LENGTH };
 
 const BASE_URL = process.env.AI_BASE_URL ?? "https://api.deepseek.com";
 const MODEL = process.env.AI_MODEL ?? "deepseek-chat";
-const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS ?? 25_000);
+const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS ?? 12_000);
 
 export class AiNotConfiguredError extends Error {
   constructor() {

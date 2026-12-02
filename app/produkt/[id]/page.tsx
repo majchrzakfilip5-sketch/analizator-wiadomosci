@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { BarRows } from "@/components/charts/BarRows";
-import { AiMark } from "@/components/AiMark";
+import { RecommendationBlock } from "@/components/RecommendationBlock";
 import { CategoryMark } from "@/components/CategoryMark";
 import { useData } from "@/components/DataProvider";
 import { buildProductRows, formatDate, formatPercent, plural } from "@/lib/analytics";
@@ -121,24 +121,9 @@ export default function ProductPage() {
             </p>
           </div>
 
-          {row.insight && (
+          {row.recommendation && (
             <div className="card">
-              <span className="fix-label-row">
-                <AiMark />
-                Rekomendacja
-              </span>
-              <p className="rank-item__fix-head" style={{ marginTop: 8 }}>
-                {row.insight.headline}
-              </p>
-              <p className="result__text">{row.insight.recommendation}</p>
-              <div className="result__block">
-                <span className="label">Szacunek</span>
-                <p className="result__text">
-                  Do uniknięcia około {row.avoidable} z{" "}
-                  {row.byCategory[row.insight.mainCause]} wiadomości o przyczynie{" "}
-                  {categoryLabel(row.insight.mainCause).toLowerCase()}, w analizowanym okresie.
-                </p>
-              </div>
+              <RecommendationBlock row={row} variant="card" />
             </div>
           )}
         </div>

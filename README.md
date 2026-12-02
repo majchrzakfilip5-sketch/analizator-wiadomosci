@@ -87,6 +87,14 @@ i od razu widać je we wszystkich widokach. Odświeżenie strony oraz przycisk
 „Przywróć dane demo" przywracają sam zestaw demo. W wersji docelowej ten zapis
 trafiałby do bazy danych.
 
+Pojedyncza wiadomość nie zmienia wniosków. Rekomendacja dla produktu zmienia się
+dopiero wtedy, gdy inna przyczyna wyprzedzi dotychczasową główną o co najmniej
+3 wiadomości (`SHIFT_LEAD` w `lib/analytics.ts`). Wtedy w miejsce rekomendacji
+policzonej z góry pojawia się rekomendacja dla nowej przyczyny
+(`lib/recommendations.ts`) z informacją, co się zmieniło. Panel na żywo po każdym
+sprawdzeniu mówi, czy wiadomość potwierdziła główną przyczynę, czy zmieniła wnioski
+i ilu wiadomości brakuje do zmiany.
+
 ### Struktura katalogów
 
 ```
@@ -103,7 +111,8 @@ components/
   charts/                     Wykresy w SVG, bez bibliotek
 lib/
   sources/                    Interfejs MessageSource i adapter DemoSource
-  analytics.ts                Agregacje: kafelki, ranking, szeregi czasowe
+  analytics.ts                Agregacje: kafelki, ranking, szeregi czasowe, główna przyczyna
+  recommendations.ts          Rekomendacje dla przyczyny, gdy wiadomości z sesji zmienią wnioski
   ai/classify.ts              Jedyne miejsce, które wywołuje model AI
   rate-limit.ts               Limit zapytań na adres IP
 data/
@@ -111,6 +120,7 @@ data/
   insights.json               Rekomendacje dla produktów
 scripts/
   generate-demo-data.mjs      Generator danych demo
+tests/                        Testy (vitest)
 ```
 
 ## Uruchomienie lokalne
@@ -132,8 +142,8 @@ Zmienne środowiskowe:
 | `DEEPSEEK_API_KEY` | tak, dla panelu na żywo | brak | Klucz API dostawcy modelu |
 | `AI_BASE_URL` | nie | `https://api.deepseek.com` | Adres API zgodnego z OpenAI |
 | `AI_MODEL` | nie | `deepseek-chat` | Nazwa modelu |
-| `AI_TIMEOUT_MS` | nie | `25000` | Limit czasu wywołania |
-| `RATE_LIMIT_MAX` | nie | `20` | Liczba sprawdzeń na okno czasowe |
+| `AI_TIMEOUT_MS` | nie | `12000` | Limit czasu jednej próby wywołania (jest jedna ponowna próba) |
+| `RATE_LIMIT_MAX` | nie | `100` | Liczba sprawdzeń na okno czasowe |
 | `RATE_LIMIT_WINDOW_MS` | nie | `600000` | Długość okna w milisekundach |
 
 Bez klucza trzy pierwsze widoki działają normalnie, a panel na żywo pokazuje czytelny
@@ -144,6 +154,7 @@ Pozostałe polecenia:
 ```bash
 npm run build       # build produkcyjny
 npm run typecheck   # kontrola typów
+npm test            # testy: spójność liczb, zmiana rekomendacji, walidacja API, limit zapytań
 npm run data        # ponowne wygenerowanie danych demo
 ```
 
@@ -173,7 +184,7 @@ informacja nigdy nie jest przekazywana wyłącznie kolorem.
   Przeglądarka nigdy nie łączy się z API modelu.
 - Treść wiadomości jest ograniczona do 600 znaków, produkt musi pochodzić z katalogu,
   kanał z listy dozwolonych wartości.
-- Limit zapytań: 20 sprawdzeń na adres IP w oknie 10 minut. Licznik jest trzymany
+- Limit zapytań: 100 sprawdzeń na adres IP w oknie 10 minut. Licznik jest trzymany
   w pamięci instancji, co wystarcza dla demo. Przy większym ruchu licznik powinien
   trafić do wspólnego magazynu, bo funkcje serverless skalują się poziomo.
 - Przekroczony limit, brak klucza i brak odpowiedzi modelu kończą się czytelnym

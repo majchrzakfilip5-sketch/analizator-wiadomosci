@@ -4,7 +4,7 @@
  * współdzielonego magazynu, bo funkcje serverless skalują się poziomo.
  */
 
-const MAX = Number(process.env.RATE_LIMIT_MAX ?? 20);
+const MAX = Number(process.env.RATE_LIMIT_MAX ?? 100);
 const WINDOW_MS = Number(process.env.RATE_LIMIT_WINDOW_MS ?? 10 * 60 * 1000);
 
 interface Entry {
