@@ -1987,3 +1987,18 @@ input[type="text"]:hover {
     gap: 24px;
   }
 }
+
+/* zakładka Kod: przycisk do repozytorium zaraz obok opisu, nie przy krawędzi */
+.page-head--cta {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 16px 48px;
+}
+
+.page-head--cta .page-head__text {
+  max-width: 56ch;
+}
+
+.page-head--cta .btn {
+  padding: 12px 24px;
+}

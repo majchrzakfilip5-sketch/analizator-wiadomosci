@@ -50,7 +50,7 @@ export default function CodePage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head page-head--cta">
         <div className="page-head__text">
           <p className="page-head__note">
             Najważniejsze fragmenty kodu, wczytywane z repozytorium podczas budowania strony, więc
