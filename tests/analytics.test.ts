@@ -114,3 +114,12 @@ describe("zmiana rekomendacji", () => {
     }
   });
 });
+
+describe("podpowiedzi w polu treści", async () => {
+  const { placeholderFor } = await import("@/lib/placeholders");
+  it("każdy produkt ma własną podpowiedź", () => {
+    const texts = data.products.map((product) => placeholderFor(product.id));
+    expect(new Set(texts).size).toBe(data.products.length);
+    expect(texts.every((text) => text.startsWith("Na przykład: "))).toBe(true);
+  });
+});

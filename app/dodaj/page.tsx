@@ -8,6 +8,7 @@ import { useData } from "@/components/DataProvider";
 import { SHIFT_LEAD, buildProductRows, neededToShift } from "@/lib/analytics";
 import { CHANNELS, categoryLabel, channelLabel } from "@/lib/categories";
 import { EXAMPLES } from "@/lib/examples";
+import { placeholderFor } from "@/lib/placeholders";
 import { MAX_TEXT_LENGTH, MIN_TEXT_LENGTH } from "@/lib/ai/limits";
 import type { CategoryId, Channel } from "@/lib/sources/types";
 import type { ProductRow } from "@/lib/analytics";
@@ -180,7 +181,7 @@ export default function LivePanelPage() {
                 onKeyDown={handleKeyDown}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="Na przykład: zamówiłem rozmiar L i rękawy są o 5 cm za krótkie, w tabeli nie ma tego wymiaru."
+                placeholder={placeholderFor(productId)}
                 maxLength={MAX_TEXT_LENGTH + 80}
                 spellCheck
               />
