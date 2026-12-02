@@ -2002,3 +2002,25 @@ input[type="text"]:hover {
 .page-head--cta .btn {
   padding: 12px 24px;
 }
+
+/* nazwy produktów i przyczyny w rankingu łamią się zamiast ucinać */
+.row__name,
+.row__cause {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.35;
+}
+
+/* duże monitory: treść wyśrodkowana, pasek górny i stopka wyrównane do niej */
+.content {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+@media (min-width: 1041px) {
+  .topbar,
+  .appfooter {
+    padding-inline: max(40px, calc((100% - 1320px) / 2 + 40px));
+  }
+}
