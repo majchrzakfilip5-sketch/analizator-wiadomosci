@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-02T09:00:00.000Z",
+  "method": "policzone z góry dla danych demo",
+  "products": {
+    "KRT-NORD-01": {
+      "mainCause": "rozmiar",
+      "headline": "Uzupełnij tabelę rozmiarów o długości",
+      "recommendation": "Tabela rozmiarów podaje tylko obwód klatki piersiowej. Dodaj długość rękawa i całkowitą długość kurtki dla każdego rozmiaru, wymiary płaskie oraz zdanie o tym, że krój jest dopasowany i pod gruby sweter warto wybrać rozmiar większy.",
+      "reductionFactor": 0.6
+    },
+    "SLU-AUR-07": {
+      "mainCause": "uszkodzenie_transport",
+      "headline": "Zmień opakowanie wysyłkowe",
+      "recommendation": "Etui jedzie w kopercie bąbelkowej. Zapakuj je w karton z wkładką dopasowaną do pudełka, oznacz paczkę jako delikatną i zablokuj w magazynie łączenie tej pozycji z ciężkimi produktami w jednej przesyłce.",
+      "reductionFactor": 0.65
+    },
+    "LAD-PWC-08": {
+      "mainCause": "parametry",
+      "headline": "Dodaj tabelę mocy i zgodności",
+      "recommendation": "Opis nie podaje standardów ładowania ani mocy na jednym porcie przy dwóch podłączonych urządzeniach. Dodaj tabelę: port, obsługiwane napięcia, moc maksymalna, moc przy obu portach zajętych, oraz listę potwierdzonych modeli laptopów i telefonów.",
+      "reductionFactor": 0.7
+    },
+    "MON-VIS-09": {
+      "mainCause": "uszkodzenie_transport",
+      "headline": "Dodaj karton zbiorczy i narożniki",
+      "recommendation": "Monitor jedzie w oryginalnym pudełku producenta bez opakowania zbiorczego. Dodaj zewnętrzny karton i narożniki ochronne, a w opisie wskaż, jak zgłosić uszkodzenie przy odbiorze.",
+      "reductionFactor": 0.5
+    },
+    "SPD-RIV-02": {
+      "mainCause": "rozmiar",
+      "headline": "Podaj wymiary w centymetrach",
+      "recommendation": "W ofercie jest tylko rozmiar producenta. Dodaj obwód pasa i wewnętrzną długość nogawki w centymetrach dla każdego rozmiaru oraz zdjęcie metki z wymiarami.",
+      "reductionFactor": 0.55
+    },
+    "SWT-LAN-03": {
+      "mainCause": "jakosc_reklamacja",
+      "headline": "Opisz pielęgnację wełny",
+      "recommendation": "Reklamacje dotyczą mechowania i zbiegania po pierwszym praniu. Dodaj do opisu i do wkładki w paczce instrukcję prania wełny oraz informację, że splot mechuje się w pierwszym okresie użytkowania.",
+      "reductionFactor": 0.45
+    },
+    "BUT-VRT-04": {
+      "mainCause": "rozmiar",
+      "headline": "Dodaj szerokość i długość wkładki",
+      "recommendation": "Buty mają wąską cholewkę przy standardowej numeracji. Dodaj informację o szerokości, siatkę przeliczeniową EU i UK oraz długość wkładki w centymetrach dla każdego rozmiaru.",
+      "reductionFactor": 0.5
+    },
+    "SUK-MIL-05": {
+      "mainCause": "rozmiar",
+      "headline": "Podaj wymiary modelki i wymiary płaskie",
+      "recommendation": "Zdjęcia są wyłącznie na jednej sylwetce. Dodaj wzrost i wymiary modelki wraz z rozmiarem, który ma na sobie, oraz wymiary płaskie i długość całkowitą dla każdego rozmiaru.",
+      "reductionFactor": 0.5
+    },
+    "PWB-VOL-10": {
+      "mainCause": "parametry",
+      "headline": "Podaj pojemność realną i watogodziny",
+      "recommendation": "Brakuje pojemności po przeliczeniu na 5 V i wartości w watogodzinach, o którą pytają linie lotnicze. Dodaj oba parametry oraz moc wyjściową każdego portu.",
+      "reductionFactor": 0.55
+    },
+    "SMW-PLS-11": {
+      "mainCause": "parametry",
+      "headline": "Dopisz zgodność i czas pracy",
+      "recommendation": "Pytania dotyczą zgodności z telefonem i czasu pracy przy włączonym pomiarze pulsu. Dodaj listę wspieranych wersji Androida i iOS oraz dwa warianty czasu pracy: podstawowy i z pomiarem ciągłym.",
+      "reductionFactor": 0.5
+    },
+    "KSZ-OXF-06": {
+      "mainCause": "rozmiar",
+      "headline": "Dodaj wymiary płaskie i krój",
+      "recommendation": "Oferta podaje tylko rozmiary literowe. Dodaj wymiary płaskie dla każdego rozmiaru, obwód szyi oraz informację, czy koszula jest skrojona prosto czy taliowana.",
+      "reductionFactor": 0.45
+    },
+    "LMP-LUM-12": {
+      "mainCause": "parametry",
+      "headline": "Uzupełnij parametry światła",
+      "recommendation": "Opis wymienia nazwy trybów bez wartości. Dodaj temperaturę barwową w kelwinach dla każdego trybu, strumień świetlny w lumenach i wymiary podstawy.",
+      "reductionFactor": 0.45
+    }
+  }
+}
